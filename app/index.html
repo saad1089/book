@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1a17">
+<title>Shelf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // If anything fails to load, show it on screen instead of a silent blank page
+  const showErr = msg => {
+    const d = document.getElementById('boot-error') || Object.assign(document.createElement('pre'), { id: 'boot-error' })
+    d.textContent = 'Something went wrong loading Shelf:\n' + msg + '\n\nTry closing and reopening the app. If it keeps happening, screenshot this.'
+    d.style.cssText = 'margin:20px;padding:14px;background:#fde8e6;color:#7a1d14;border-radius:10px;white-space:pre-wrap;font:13px/1.4 monospace'
+    document.body?.prepend(d)
+  }
+  addEventListener('error', e => showErr(e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')))
+  addEventListener('unhandledrejection', e => showErr(String(e.reason?.stack || e.reason)))
+</script>
+</head>
+<body>
+  <section id="main" class="screen">
+    <header class="bar">
+      <h1>Shelf</h1>
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="library" role="tab">Library</button>
+        <button class="tab" data-tab="stats" role="tab">Stats</button>
+      </nav>
+      <div class="bar-actions">
+        <label class="btn primary" for="file-input" id="add-btn">+ Add</label>
+        <input id="file-input" type="file" multiple
+          accept=".epub,.pdf,.mobi,.azw3,.fb2,.cbz,application/epub+zip,application/pdf" hidden>
+      </div>
+    </header>
+
+    <div id="library-view">
+      <div id="drop-hint">Drop EPUB or PDF files anywhere</div>
+      <p id="empty" hidden>No books yet. Add an EPUB or PDF to get started.</p>
+      <ul id="grid"></ul>
+    </div>
+
+    <div id="stats-view" hidden>
+      <div class="stats-head">
+        <h2>Your reading</h2>
+        <div class="export">
+          <button id="export-xlsx" class="btn small">Download spreadsheet</button>
+        </div>
+      </div>
+      <div id="stats-body"></div>
+      <div id="chart-tip" hidden></div>
+    </div>
+
+    <footer id="storage-info"></footer>
+  </section>
+
+  <section id="reader" class="screen" hidden>
+    <header class="bar reader-bar">
+      <button id="back" class="btn ghost" aria-label="Back to library">← Library</button>
+      <div id="reader-title"></div>
+      <button id="theme-toggle" class="btn ghost" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div id="view-wrap">
+      <button id="prev" class="tap-zone left" aria-label="Previous page"></button>
+      <button id="next" class="tap-zone right" aria-label="Next page"></button>
+    </div>
+    <footer class="bar reader-foot">
+      <input id="progress" type="range" min="0" max="1" step="any" value="0" aria-label="Progress">
+      <span id="page-label"></span>
+      <span id="progress-label">0%</span>
+    </footer>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.js" onerror="showErr('app.js could not load')"></script>
+  <script>setTimeout(() => { if (!window.__shelfReady) showErr('The app code did not start. A file may be missing from the upload (check app.js, db.js, stats.js and the lib folder are in the repo).') }, 8000)</script>
+</body>
+</html>
